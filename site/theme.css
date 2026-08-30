@@ -1,0 +1,65 @@
+:root {
+  --input: #090909;
+}
+
+body.light {
+  --bg: #eeeeeb;
+  --panel: #ffffff;
+  --panel2: #f7f7f5;
+  --line: #cececa;
+  --muted: #686864;
+  --text: #151515;
+  --white: #151515;
+  --input: #ffffff;
+  background: var(--bg);
+}
+
+body.light .app-shell {
+  background: radial-gradient(circle at 20% 0, #f2d4d6 0, transparent 28%), var(--bg);
+}
+
+body.light .topbar {
+  background: #ffffff;
+}
+
+body.light .panel {
+  background: linear-gradient(145deg, #ffffff, #f5f5f2);
+}
+
+body.light .stage-card,
+body.light .status-grid div,
+body.light .macro-card {
+  background: #fafaf8;
+}
+
+body.light input,
+body.light select,
+body.light .macro-card textarea {
+  background: var(--input);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+body.light .button-outline,
+body.light .theme-button,
+body.light .header-tools select,
+body.light .icon-button,
+body.light .jog-pad button,
+body.light .z-buttons button,
+body.light .pump-button {
+  background: #f4f4f1;
+  color: #181818;
+  border-color: #cccccc;
+}
+
+body.light .button-stop {
+  background: #e7e7e3;
+  color: #181818;
+  border-color: #cccccc;
+}
+
+/* Тёмная статусная плашка всегда использует белый текст. */
+body.light .badge {
+  background: #292929;
+  color: #ffffff;
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THERMOLAB — PCR Thermocycler</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <button id="headerToggle" class="header-toggle" type="button" title="Свернуть панель подключения" aria-label="Свернуть панель подключения">⌃</button>
+      <div class="brand"><span class="brand-mark">T</span><div><b>THERMOLAB</b><small>PCR CONTROL SYSTEM</small></div></div>
+      <div class="connection-bar">
+        <label>Порт<select id="port"><option value="request:COM3">COM3</option><option value="request:COM4">COM4</option><option value="request:COM6">COM6</option><option value="request:COM7">COM7</option><option value="request:COM8">COM8</option><option value="request:COM9">COM9</option><option value="request:COM10">COM10</option><option value="request">Выбрать вручную…</option></select></label>
+        <button id="scanPortsBtn" class="button button-outline" type="button">⟳ Сканировать</button>
+<label>Скорость<select id="baud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option><option selected>250000</option></select></label>
+        <button id="connectBtn" class="button button-outline"><span class="status-dot"></span><span>Подключить</span></button>
+      </div>
+      <div class="header-tools"><select id="language" aria-label="Язык"><option value="ru">🇷🇺 RU</option><option value="en">🇬🇧 EN</option><option value="zh">🇨🇳 中文</option><option value="sq">🇦🇱 SQ</option></select><button id="themeBtn" class="theme-button" title="Сменить тему">☀️</button><div class="clock"><span id="clock">00:00:00</span><small>ЛОКАЛЬНОЕ ВРЕМЯ</small></div></div>
+    </header>
+
+    <section class="workspace">
+      <div class="main-column">
+        <section class="panel protocol-panel">
+          <div class="section-heading"><div><span class="eyebrow">ПРОТОКОЛ</span><h1>Температурный цикл</h1></div><div class="cycle-field"><label for="cycles">Количество циклов</label><input id="cycles" type="number" min="1" max="99" value="30" /></div></div>
+          <div class="stages">
+            <article class="stage-card" data-stage="1"><div class="stage-number">01</div><div><span class="stage-label">ДЕНАТУРАЦИЯ</span><h2>T1</h2></div><label>Температура <span>°C</span><input id="temp1" type="number" min="4" max="120" step="0.1" value="95" /></label><label>Удержание <span>сек</span><input id="time1" type="number" min="1" max="3600" value="15" /></label></article>
+            <article class="stage-card" data-stage="2"><div class="stage-number">02</div><div><span class="stage-label">ОТЖИГ</span><h2>T2</h2></div><label>Температура <span>°C</span><input id="temp2" type="number" min="4" max="120" step="0.1" value="60" /></label><label>Удержание <span>сек</span><input id="time2" type="number" min="1" max="3600" value="20" /></label></article>
+            <article class="stage-card" data-stage="3"><div class="stage-number">03</div><div><span class="stage-label">ЭЛОНГАЦИЯ</span><h2>T3</h2></div><label>Температура <span>°C</span><input id="temp3" type="number" min="4" max="120" step="0.1" value="72" /></label><label>Удержание <span>сек</span><input id="time3" type="number" min="1" max="3600" value="30" /></label></article>
+          </div>
+          <details class="ui-disclosure delta-disclosure"><summary><span><b>ΔT</b> Скорость изменения температуры</span><em>Настроить</em></summary><div class="delta-row"><div><span class="delta-symbol">ΔT</span><div><b>Скорость изменения</b><small>Допустимо от 1,5 до 3,0 °C/с</small></div></div><label><input id="delta" type="number" min="1.5" max="3" step="0.1" value="2.0" /><span>°C/с</span></label><p id="deltaError" class="field-error" aria-live="polite"></p></div></details>
+        </section>
+
+        <section class="panel chart-panel">
+<div class="section-heading"><div><span class="eyebrow">МОНИТОРИНГ</span><h1>Температурный профиль</h1></div><div class="monitor-tools"><span id="thermalMode" class="thermal-mode off">● Нагрев выключен</span><div class="legend"><span><i class="target"></i>Заданная</span><span><i class="actual"></i>Фактическая</span></div></div></div>
+          <div class="chart-wrap"><canvas id="tempChart"></canvas><div class="chart-tooltip" id="chartTooltip"></div></div>
+          <div class="chart-navigation"><span id="graphRange">Последние данные</span><div class="chart-nav-group"><button id="graphLeft" type="button" title="Назад по истории" aria-label="Назад по истории">‹</button><button id="graphLatest" type="button" title="К последним данным" aria-label="К последним данным"><i></i></button><button id="graphRight" type="button" title="Вперёд по истории" aria-label="Вперёд по истории">›</button></div></div>
+<div class="phase-legend"><span class="heat">● Переход</span><span class="hold">● Удержание</span><span class="off">● Выключено</span><span class="gradient">━ dT/dt</span></div>
+<div class="progress-meta"><div><span>ПРОГРЕСС ЭКСПЕРИМЕНТА</span><b id="progressPercent">0%</b></div><div class="progress-track"><i id="progressBar"></i></div><div class="time-row"><span>Прошло <b id="elapsed">00:00:00</b></span><span>Осталось <b id="remaining">00:32:30</b></span><span>Всего <b id="total">00:32:30</b></span></div></div>
+          <div class="history-bar"><span>История: <b id="historyCount">0</b> измерений</span><button id="exportHistoryBtn" class="button button-outline">↓ Скачать CSV</button></div>
+        </section>
+        <details class="panel macros-panel ui-disclosure"><summary><span><b>G-CODE</b> Макросы управления</span><em>Открыть</em></summary><div class="macros-content">
+          <div class="section-heading"><div><span class="eyebrow">G-CODE</span><h1>Макросы</h1></div><span class="macro-note">Выполняются на подключённом контроллере</span></div>
+          <div class="macro-grid">
+            <article class="macro-card"><div><span class="macro-index">01</span><h2>Пользовательский макрос</h2><p>Введите или измените команды G-code</p></div><textarea id="customMacro" spellcheck="false">G91
+G0 X10 F3000
+G90</textarea><button id="runCustomMacro" class="button button-primary">▶ Выполнить</button></article>
+            <article class="macro-card circle-card"><div><span class="macro-index">02</span><h2>Нарисовать круг</h2><p>Экструдер построит окружность Ø20 мм</p></div><div class="circle-preview"><i></i><span>Ø 20 мм<br>48 сегментов</span></div><button id="runCircleMacro" class="button button-outline">◯ Нарисовать</button></article>
+          </div>
+        </div></details>
+      </div>
+
+      <aside class="side-column">
+<section class="status-card panel"><div class="status-top"><span class="eyebrow">СТАТУС ЭКСПЕРИМЕНТА</span><span id="runBadge" class="badge">ОЖИДАНИЕ</span></div><div class="temperature-readout"><span id="actualTemp">—</span><sup>°C</sup><small>ТЕКУЩАЯ ТЕМПЕРАТУРА</small></div><div class="sensor-strip"><div><span>ЭКСТРУДЕР</span><b id="hotendTemp">— °C</b></div><div><span>СТОЛ</span><b id="bedTemp">— °C</b></div></div><div class="status-grid"><div><span>ЦЕЛЬ</span><b id="targetTemp">—</b></div><div><span>ЭТАП</span><b id="stageName">Готов</b></div><div><span>ЦИКЛ</span><b id="cycleNow">0 / 30</b></div><div><span>ТАЙМЕР</span><b id="stageTimer">00:00</b></div></div><div class="actions"><button id="startBtn" class="button button-primary">▶ Запустить</button><button id="stopBtn" class="button button-stop">■ Стоп</button></div></section>
+
+        <section class="panel motion-panel"><div class="section-heading compact"><div><span class="eyebrow">ПОЗИЦИОНИРОВАНИЕ</span><h1>Управление осями</h1></div><button id="homeBtn" class="icon-button home" title="Домой" aria-label="Вернуть оси домой">⌂</button></div><div class="axis-layout"><div class="axis-readout"><span>X</span><b id="xPos">0.0</b><small>мм</small></div><div class="jog-pad"><button data-axis="y" data-step="10" aria-label="Y плюс 10">▲</button><button data-axis="y" data-step="1" aria-label="Y плюс 1">▴</button><button data-axis="x" data-step="-10" aria-label="X минус 10">◀</button><button data-axis="x" data-step="-1" aria-label="X минус 1">◂</button><i>XY</i><button data-axis="x" data-step="1" aria-label="X плюс 1">▸</button><button data-axis="x" data-step="10" aria-label="X плюс 10">▶</button><button data-axis="y" data-step="-1" aria-label="Y минус 1">▾</button><button data-axis="y" data-step="-10" aria-label="Y минус 10">▼</button></div><div class="axis-readout"><span>Y</span><b id="yPos">0.0</b><small>мм</small></div></div><div class="z-control"><div class="axis-readout"><span>Z</span><b id="zPos">0.0</b><small>мм</small></div><div class="z-buttons"><button class="z-jog" data-axis="z" data-step="10" aria-label="Z плюс 10">▲ <b>10</b></button><button class="z-jog" data-axis="z" data-step="1" aria-label="Z плюс 1">▴ <b>1</b></button><button class="z-jog" data-axis="z" data-step="-1" aria-label="Z минус 1">▾ <b>1</b></button><button class="z-jog" data-axis="z" data-step="-10" aria-label="Z минус 10">▼ <b>10</b></button></div></div><div class="step-legend"><span>Маленькая стрелка <b>1 мм</b></span><span>Большая стрелка <b>10 мм</b></span></div></section>
+
+        <section class="panel pump-panel"><div><span class="eyebrow">ЖИДКОСТНЫЙ КОНТУР</span><h1>Принудительная прокачка</h1><p>Ручной запуск насоса охлаждения</p></div><button id="pumpBtn" class="pump-button"><span class="pump-icon">↻</span><span><b>Насос выключен</b><small>Нажмите для запуска</small></span></button></section>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
